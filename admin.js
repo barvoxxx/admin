@@ -1,5 +1,4 @@
 // Admin JS: salva disponibilidade, lista agendamentos e registra financeiro
-const auth = window.firebase && firebase.auth && firebase.auth();
 const db = window.db || (window.firebase && firebase.firestore());
 
 const priceEl = document.getElementById('price');
@@ -10,22 +9,8 @@ const bookingList = document.getElementById('bookingList');
 const totalValue = document.getElementById('totalValue');
 const financeList = document.getElementById('financeList');
 
-const adminEmail = document.getElementById('adminEmail');
-const adminPass = document.getElementById('adminPass');
-const btnLogin = document.getElementById('btnLogin');
-const btnLogout = document.getElementById('btnLogout');
-const authStatus = document.getElementById('authStatus');
-
-let isAdmin = false;
-
-const settingsSection = document.getElementById('settings');
-const bookingsSection = document.getElementById('bookings');
-const financeSection = document.getElementById('finance');
-
-// esconder seções sensíveis até autenticar
-if(settingsSection) settingsSection.style.display = 'none';
-if(bookingsSection) bookingsSection.style.display = 'none';
-if(financeSection) financeSection.style.display = 'none';
+// Sem autenticação: permitir acesso direto
+let isAdmin = true;
 
 async function loadSettings(){
   const doc = await db.collection('settings').doc('main').get();
@@ -42,7 +27,6 @@ async function loadSettings(){
 }
 
 saveBtn.addEventListener('click', async ()=>{
-  if(!isAdmin){ alert('Ação permitida apenas para admin'); return; }
   const days = Array.from(document.querySelectorAll('#days input:checked')).map(i=>Number(i.value));
   await db.collection('settings').doc('main').set({
     days, startTime: startEl.value, endTime: endEl.value, price: Number(priceEl.value || 0)
@@ -99,45 +83,7 @@ function listenFinance(){
   })
 }
 
-// NÃO carregar dados antes da autenticação do admin
-
-// --- Autenticação ---
-btnLogin && btnLogin.addEventListener('click', async ()=>{
-  const email = adminEmail.value; const pass = adminPass.value;
-  try{
-    await firebase.auth().signInWithEmailAndPassword(email, pass);
-  }catch(e){ authStatus.textContent = 'Erro ao entrar: '+e.message }
-});
-
-btnLogout && btnLogout.addEventListener('click', ()=>{
-  firebase.auth().signOut();
-});
-
-firebase.auth().onAuthStateChanged(async user=>{
-  if(!user){
-    authStatus.textContent = 'Não autenticado';
-    btnLogout.style.display='none';
-    btnLogin.style.display='inline-block';
-    isAdmin = false;
-    // esconder seções sensíveis
-    if(settingsSection) settingsSection.style.display = 'none';
-    if(bookingsSection) bookingsSection.style.display = 'none';
-    if(financeSection) financeSection.style.display = 'none';
-    return;
-  }
-  const token = await user.getIdTokenResult(true);
-  isAdmin = token.claims && token.claims.admin === true;
-  authStatus.textContent = isAdmin ? ('Autenticado como admin: '+user.email) : ('Autenticado (sem permissão admin): '+user.email);
-  if(isAdmin){
-    btnLogout.style.display='inline-block';
-    btnLogin.style.display='none';
-    // mostrar seções sensíveis
-    if(settingsSection) settingsSection.style.display = '';
-    if(bookingsSection) bookingsSection.style.display = '';
-    if(financeSection) financeSection.style.display = '';
-    // carregar dados que exigem permissão
-    await loadSettings();
-    listenBookings();
-    listenFinance();
-  }
-});
+// Carregar dados imediatamente (sem autenticação)
+loadSettings();
+listenBookings();
+listenFinance();

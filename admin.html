@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
 </head>
@@ -21,14 +20,7 @@
       <nav><a href="client.html">Ver site (cliente)</a></nav>
     </header>
 
-    <section id="auth">
-      <h2>Login do Admin</h2>
-      <label>Email: <input id="adminEmail" type="email"></label>
-      <label>Senha: <input id="adminPass" type="password"></label>
-      <button id="btnLogin">Entrar</button>
-      <button id="btnLogout" style="display:none">Sair</button>
-      <div id="authStatus"></div>
-    </section>
+    <!-- Acesso direto ao painel de administrador (sem login) -->
 
     <section id="settings">
       <h2>Configuração de horários e preço</h2>

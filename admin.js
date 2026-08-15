@@ -18,6 +18,15 @@ const authStatus = document.getElementById('authStatus');
 
 let isAdmin = false;
 
+const settingsSection = document.getElementById('settings');
+const bookingsSection = document.getElementById('bookings');
+const financeSection = document.getElementById('finance');
+
+// esconder seções sensíveis até autenticar
+if(settingsSection) settingsSection.style.display = 'none';
+if(bookingsSection) bookingsSection.style.display = 'none';
+if(financeSection) financeSection.style.display = 'none';
+
 async function loadSettings(){
   const doc = await db.collection('settings').doc('main').get();
   if(doc.exists){
@@ -90,9 +99,7 @@ function listenFinance(){
   })
 }
 
-loadSettings();
-listenBookings();
-listenFinance();
+// NÃO carregar dados antes da autenticação do admin
 
 // --- Autenticação ---
 btnLogin && btnLogin.addEventListener('click', async ()=>{
@@ -112,6 +119,10 @@ firebase.auth().onAuthStateChanged(async user=>{
     btnLogout.style.display='none';
     btnLogin.style.display='inline-block';
     isAdmin = false;
+    // esconder seções sensíveis
+    if(settingsSection) settingsSection.style.display = 'none';
+    if(bookingsSection) bookingsSection.style.display = 'none';
+    if(financeSection) financeSection.style.display = 'none';
     return;
   }
   const token = await user.getIdTokenResult(true);
@@ -120,8 +131,12 @@ firebase.auth().onAuthStateChanged(async user=>{
   if(isAdmin){
     btnLogout.style.display='inline-block';
     btnLogin.style.display='none';
+    // mostrar seções sensíveis
+    if(settingsSection) settingsSection.style.display = '';
+    if(bookingsSection) bookingsSection.style.display = '';
+    if(financeSection) financeSection.style.display = '';
     // carregar dados que exigem permissão
-    loadSettings();
+    await loadSettings();
     listenBookings();
     listenFinance();
   }
